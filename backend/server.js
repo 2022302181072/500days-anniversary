@@ -7,7 +7,7 @@ const { URL } = require("url");
 const PORT = Number(process.env.PORT, 10) || 3344;
 const PROJECT_ROOT = path.resolve(__dirname, "..");
 const dataFile = path.join(PROJECT_ROOT, "data", "content.json");
-const frontendIndex = path.join(PROJECT_ROOT, "frontend", "index.html");
+const frontendIndex = path.join(PROJECT_ROOT, "index.html");
 
 const MIME = {
   ".html": "text/html; charset=utf-8",

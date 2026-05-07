@@ -19,7 +19,26 @@
 
 ## 任何人都能打开（公网，不要求同一 WiFi）
 
-`localhost` 和家里局域网 **都不能** 让外地、别的运营商的人直接访问，必须用下面两种方式之一。
+`localhost` 和家里局域网 **都不能** 让外地、别的运营商的人直接访问。可选方式如下。
+
+### 方式〇：GitHub Pages（通常不要信用卡，推荐替代 Render）
+
+页面入口在仓库根目录的 **`index.html`**。在 **没有 Node 后端** 时（例如 GitHub 静态托管），浏览器会先请求 `/api/content` 失败，再 **自动读取同仓库的 `data/content.json`**，照片与音乐路径与本地一致（`photos/`、`music/` 等）。
+
+1. 把本仓库推送到 GitHub（你已有仓库即可）。
+2. 打开仓库 **Settings → Pages**。
+3. **Build and deployment**：Source 选 **Deploy from a branch**，Branch 选 **`main`**，文件夹选 **`/ (root)`**，保存。
+4. 等待一两分钟，页面会给出地址，一般为：  
+   **`https://你的用户名.github.io/仓库名/`**  
+   把该链接发给对方即可。
+
+仓库根目录已包含 **`.nojekyll`**，避免 GitHub Pages 用 Jekyll 处理时忽略部分文件。
+
+**说明**：GitHub Pages 上 **没有** `POST /api/content` 保存接口；改文案请编辑仓库里的 **`data/content.json`** 后 `git push`，等 Pages 刷新即可。
+
+---
+
+下面为 **隧道** 与 **Docker 云主机**（若你之后能绑卡或换账号再试）。
 
 ### 方式一：临时隧道（最快，适合先发给女朋友试）
 

@@ -451,10 +451,23 @@
 
     function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
+    /** 本地 Node 服务用 /api/content；GitHub Pages 等纯静态托管用 data/content.json */
     async function fetchContent() {
-      const response = await fetch("/api/content");
-      if (!response.ok) throw new Error("拉取失败");
-      return response.json();
+      async function fromApi() {
+        const response = await fetch("/api/content", { cache: "no-store" });
+        if (!response.ok) throw new Error("api");
+        return response.json();
+      }
+      async function fromFile() {
+        const response = await fetch("data/content.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("file");
+        return response.json();
+      }
+      try {
+        return await fromApi();
+      } catch {
+        return await fromFile();
+      }
     }
 
     async function playLanding(landingHoldMs) {
@@ -712,10 +725,10 @@
       } catch (error) {
         contentLoaded = false;
         lines[0].textContent = "无法加载内容";
-        lines[1].textContent = "请先在本文件夹运行：";
-        lines[2].textContent = "node backend/server.js";
-        lines[3].textContent = "然后浏览器打开";
-        lines[4].textContent = "http://localhost:3344";
+        lines[1].textContent = "本地：在本文件夹运行 node backend/server.js 后打开 http://localhost:3344";
+        lines[2].textContent = "线上：在 GitHub 仓库 Settings → Pages 开启 Pages，并确认能访问 data/content.json";
+        lines[3].textContent = "";
+        lines[4].textContent = "";
         for (const line of lines) line.classList.add("show");
         startBtn.textContent = "知道了";
         startBtn.classList.add("show");
