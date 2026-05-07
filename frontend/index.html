@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>宝宝500天纪念日快乐</title>
+  <style>
+    :root { --bg-a:#fff2f8; --bg-b:#ffe6f1; --text:#5b2942; --accent:#e64980; --accent-2:#ff85a1; --card:rgba(255,255,255,.84); --shadow:0 12px 30px rgba(230,73,128,.24); }
+    * { box-sizing: border-box; }
+    html, body { margin:0; width:100%; height:100%; color:var(--text); font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif; background:linear-gradient(140deg,var(--bg-a),var(--bg-b)); }
+    body { overflow: hidden; }
+    #bgCanvas { position:fixed; inset:0; z-index:0; pointer-events:none; }
+    .music-fab {
+      position:fixed;
+      right:18px;
+      bottom:18px;
+      z-index:20;
+      width:48px;
+      height:48px;
+      border:none;
+      border-radius:50%;
+      cursor:pointer;
+      font-size:22px;
+      line-height:1;
+      background:rgba(255,255,255,.92);
+      border:2px solid #ffc3dc;
+      box-shadow:0 6px 18px rgba(230,73,128,.25);
+      display:grid;
+      place-items:center;
+      transition:transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .music-fab:hover { transform:scale(1.06); box-shadow:0 8px 22px rgba(230,73,128,.32); }
+    .music-fab[hidden] { display:none !important; }
+    .page { position:relative; z-index:1; width:100%; height:100%; transition:opacity .8s ease, transform .8s ease; }
+    .hidden { opacity:0; pointer-events:none; transform:translateY(20px); }
+    .landing { display:grid; place-items:center; padding:20px; }
+    .landing-card { width:min(760px,100%); background:var(--card); border:1px solid #fff; border-radius:26px; box-shadow:var(--shadow); backdrop-filter:blur(8px); text-align:center; padding:40px 24px 34px; }
+    .line { margin:10px 0; opacity:0; transform:translateY(12px); transition:opacity .7s ease, transform .7s ease; }
+    .line.show { opacity:1; transform:translateY(0); }
+    .line.main { font-size:clamp(34px,7vw,62px); color:var(--accent); font-weight:700; letter-spacing:1px; margin-top:0; }
+    .line.sub { font-size:clamp(17px,2.8vw,24px); }
+    .line.tiny { font-size:14px; opacity:.82; }
+    .landing-btn { margin-top:18px; border:none; border-radius:999px; padding:12px 24px; background:var(--accent); color:#fff; font-size:16px; cursor:pointer; box-shadow:0 10px 18px rgba(230,73,128,.35); opacity:0; transform:translateY(10px); transition:opacity .6s ease, transform .6s ease; pointer-events:none; }
+    .landing-btn.show { opacity:1; transform:translateY(0); pointer-events:auto; }
+    .journey {
+      box-sizing:border-box;
+      height:100%;
+      min-height:100%;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      padding:24px 16px;
+      overflow-y:auto;
+    }
+    .container {
+      width:min(980px,100%);
+      margin-block:auto;
+      margin-inline:auto;
+      flex-shrink:0;
+      background:var(--card);
+      border:1px solid #fff;
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(8px);
+      padding:24px;
+    }
+    .title { margin:0; text-align:center; font-size:clamp(28px,4.5vw,42px); color:var(--accent); }
+    #panelHost {
+      position:relative;
+      min-height:clamp(320px,52vh,880px);
+    }
+    .panel {
+      display:block;
+      position:absolute;
+      left:0;
+      right:0;
+      top:0;
+      width:100%;
+      opacity:0;
+      visibility:hidden;
+      transform:scale(0.94) translateY(18px);
+      transition:
+        opacity 0.52s cubic-bezier(0.22,1,0.36,1),
+        transform 0.52s cubic-bezier(0.22,1,0.36,1),
+        visibility 0.52s;
+      pointer-events:none;
+      z-index:0;
+      background:#fff;
+      border:1px solid #ffe2ed;
+      border-radius:16px;
+      padding:16px;
+    }
+    .panel.active {
+      opacity:1;
+      visibility:visible;
+      transform:scale(1) translateY(0);
+      pointer-events:auto;
+      z-index:2;
+    }
+    @keyframes memory-pop {
+      from {
+        opacity:0;
+        transform:scale(0.9) translateY(22px);
+        filter:saturate(0.85);
+      }
+      to {
+        opacity:1;
+        transform:scale(1) translateY(0);
+        filter:saturate(1);
+      }
+    }
+    .panel.active .memory-image {
+      animation:memory-pop 0.58s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    .section-title { margin:4px 0 12px; color:var(--accent); font-size:21px; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+    .stat { background:#fff7fb; border-radius:14px; border:1px solid #ffd6e8; padding:14px; text-align:center; }
+    .stat .k { font-size:13px; opacity:.84; }
+    .stat .v { margin-top:6px; font-size:clamp(22px,4vw,30px); color:var(--accent); font-weight:700; }
+    .memory-page { text-align:center; }
+    .memory-image {
+      display:block;
+      margin:0 auto;
+      max-width:min(100%, 920px);
+      max-height:min(72vh, calc(100dvh - 220px));
+      width:auto;
+      height:auto;
+      object-fit:contain;
+      border-radius:16px;
+      border:3px solid #fff;
+      box-shadow:0 8px 20px rgba(230,73,128,.22);
+    }
+    .photo-slot { width:min(100%,760px); min-height:360px; margin:0 auto; background:#fff7fb; border:2px dashed #ffc3dc; border-radius:16px; display:grid; place-items:center; text-align:center; padding:14px; color:#b35479; line-height:1.8; }
+    .memory-index { margin-top:10px; font-size:14px; opacity:.82; }
+    @keyframes flip-sparkle {
+      0%, 100% { opacity:0.45; transform:scale(1); }
+      50% { opacity:1; transform:scale(1.15); }
+    }
+    @keyframes flip-shine {
+      0% { transform:translateX(-120%) skewX(-12deg); }
+      100% { transform:translateX(220%) skewX(-12deg); }
+    }
+    .flip-grid {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:clamp(12px,3vw,20px);
+      max-width:560px;
+      margin:0 auto;
+    }
+    @media (max-width:420px) {
+      .flip-grid { grid-template-columns:1fr; max-width:320px; }
+    }
+    .flip-card {
+      perspective:1200px;
+      min-height:280px;
+      cursor:pointer;
+      filter:drop-shadow(0 8px 18px rgba(230,73,128,.18));
+    }
+    .flip-card:not(.revealed):hover .flip-inner { transform:rotateY(-10deg); }
+    .flip-inner {
+      position:relative;
+      width:100%;
+      height:280px;
+      transition:transform 0.88s cubic-bezier(0.34,1.15,0.38,1);
+      transform-style:preserve-3d;
+    }
+    .flip-card.revealed .flip-inner { transform:rotateY(180deg); }
+    .flip-card:not(.revealed):hover { filter:drop-shadow(0 12px 24px rgba(230,73,128,.28)); }
+    .flip-front, .flip-back {
+      position:absolute;
+      inset:0;
+      border-radius:16px;
+      padding:14px;
+      backface-visibility:hidden;
+      -webkit-backface-visibility:hidden;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+    }
+    .flip-front {
+      position:relative;
+      overflow:hidden;
+      color:#9a3d62;
+      background:linear-gradient(155deg,#fff9fc 0%,#ffe8f3 45%,#ffd6e8 100%);
+      border:2px solid rgba(255,255,255,.95);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+    }
+    .flip-front::before {
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);
+      animation:flip-shine 4.5s ease-in-out infinite;
+      pointer-events:none;
+    }
+    .flip-spark {
+      font-size:22px;
+      line-height:1;
+      margin-bottom:6px;
+      animation:flip-sparkle 2.2s ease-in-out infinite;
+      filter:drop-shadow(0 0 6px rgba(230,73,128,.5));
+    }
+    .flip-label {
+      font-size:15px;
+      font-weight:700;
+      letter-spacing:0.12em;
+      color:var(--accent);
+    }
+    .flip-action {
+      margin-top:8px;
+      font-size:12px;
+      opacity:0.78;
+      letter-spacing:0.2em;
+    }
+    .flip-back {
+      transform:rotateY(180deg);
+      line-height:1.7;
+      font-size:13px;
+      color:#5b2942;
+      border:2px solid #ffd0e4;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);
+      justify-content:flex-start;
+      align-items:stretch;
+      text-align:left;
+      overflow-y:auto;
+      overscroll-behavior:contain;
+      -webkit-overflow-scrolling:touch;
+    }
+    .flip-card:nth-child(1) .flip-back { background:linear-gradient(160deg,#fffefd,#ffeef6); }
+    .flip-card:nth-child(2) .flip-back { background:linear-gradient(160deg,#fff8fc,#ffe4f0); }
+    .flip-card:nth-child(3) .flip-back { background:linear-gradient(160deg,#fef8ff,#f8e8f4); }
+    .flip-card:nth-child(4) .flip-back { background:linear-gradient(160deg,#fff5f8,#ffdfec); }
+    .message-box { background:#fff7fb; border:1px dashed var(--accent-2); border-radius:12px; padding:14px; line-height:1.8; text-align:center; }
+    .nav-actions { margin-top:14px; display:flex; justify-content:space-between; gap:10px; }
+    .nav-actions button { flex:1; border:none; border-radius:10px; padding:10px 12px; cursor:pointer; background:#f5d1e2; color:#6b3450; }
+    .nav-actions button.primary { background:var(--accent); color:#fff; }
+    .panel.panel-hobby { padding:10px 12px 14px; }
+    .panel-hobby .section-title { margin:0; font-size:clamp(18px,3.5vw,22px); }
+    .panel-title-row {
+      display:flex;
+      flex-wrap:wrap;
+      align-items:baseline;
+      justify-content:center;
+      gap:8px 14px;
+      margin:0 0 10px;
+      text-align:center;
+    }
+    .panel-subtitle-inline {
+      margin:0;
+      font-size:clamp(13px,2.6vw,16px);
+      font-weight:600;
+      color:#c44d7a;
+      letter-spacing:0.04em;
+    }
+    .hobby-hint {
+      text-align:center;
+      font-size:13px;
+      color:#9a5572;
+      margin:0 0 12px;
+      line-height:1.5;
+      opacity:0.92;
+    }
+    .hobby-grid {
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      grid-template-rows:repeat(3,minmax(0,1fr));
+      gap:clamp(4px,1.2vmin,10px);
+      width:min(96vmin,calc(100vw - 40px));
+      height:min(96vmin,calc(100dvh - 200px));
+      max-width:100%;
+      margin:0 auto;
+      aspect-ratio:1;
+      align-items:stretch;
+      justify-items:stretch;
+    }
+    .hobby-cell {
+      min-width:0;
+      min-height:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:4px;
+      border-radius:10px;
+      overflow:hidden;
+      border:2px solid #fff;
+      box-shadow:0 4px 12px rgba(230,73,128,.18);
+      background:#fff7fb;
+    }
+    .hobby-cell.hobby-reveal {
+      display:block;
+      padding:3px;
+      perspective:900px;
+      cursor:pointer;
+    }
+    .hobby-reveal-inner {
+      position:relative;
+      width:100%;
+      height:100%;
+      transform-style:preserve-3d;
+      transition:transform 0.78s cubic-bezier(0.34,1.12,0.38,1);
+    }
+    .hobby-reveal:not(.revealed):hover .hobby-reveal-inner { transform:rotateY(-8deg); }
+    .hobby-reveal.revealed .hobby-reveal-inner { transform:rotateY(180deg); }
+    .hobby-reveal-cover,
+    .hobby-reveal-back {
+      position:absolute;
+      inset:0;
+      border-radius:8px;
+      backface-visibility:hidden;
+      -webkit-backface-visibility:hidden;
+    }
+    .hobby-reveal-cover {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:4px;
+      background:linear-gradient(150deg,#fff9fc,#ffe3ef);
+      border:2px dashed #f5a8c8;
+      color:#b35479;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);
+    }
+    .hobby-reveal-cover .hrc-spark {
+      font-size:clamp(14px,3vmin,18px);
+      opacity:0.85;
+      animation:flip-sparkle 2.4s ease-in-out infinite;
+    }
+    .hobby-reveal-cover .hrc-num {
+      font-size:clamp(18px,4.5vmin,26px);
+      font-weight:800;
+      color:var(--accent);
+      letter-spacing:0.05em;
+    }
+    .hobby-reveal-cover .hrc-hint {
+      font-size:clamp(9px,2vmin,11px);
+      opacity:0.75;
+      letter-spacing:0.15em;
+    }
+    .hobby-reveal-back {
+      transform:rotateY(180deg);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:2px;
+      background:#fff;
+    }
+    .hobby-reveal-back img {
+      display:block;
+      max-width:100%;
+      max-height:100%;
+      width:auto;
+      height:auto;
+      object-fit:contain;
+      object-position:center;
+    }
+    .hobby-cell-empty {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      font-size:clamp(10px,2vmin,13px);
+      color:#b35479;
+      padding:6px;
+      border:2px dashed #ffc3dc;
+      line-height:1.5;
+    }
+    .container:has(.panel-hobby.active) {
+      width:min(100%,calc(100vw - 20px));
+      max-width:100%;
+      padding:16px 12px 20px;
+    }
+    .container:has(.panel-hobby.active) .title { margin-bottom:6px; font-size:clamp(22px,4vw,32px); }
+    .container:has(.panel-hobby.active) .nav-actions { margin-top:10px; }
+  </style>
+</head>
+<body>
+  <audio id="bgm" loop playsinline preload="metadata"></audio>
+  <button type="button" id="musicFab" class="music-fab" title="背景音乐" aria-label="播放或暂停背景音乐" hidden>🎵</button>
+  <canvas id="bgCanvas"></canvas>
+  <section class="page landing" id="landingPage">
+    <div class="landing-card">
+      <p class="line main" id="line1"></p>
+      <p class="line main" id="line2"></p>
+      <p class="line main" id="line3"></p>
+      <p class="line sub" id="line4"></p>
+      <p class="line tiny" id="line5"></p>
+      <button id="startBtn" class="landing-btn">进入纪念之旅</button>
+    </div>
+  </section>
+  <section class="page journey hidden" id="journeyPage">
+    <main class="container">
+      <h1 class="title">我们的纪念之旅</h1>
+      <div id="panelHost"></div>
+      <div class="nav-actions">
+        <button id="prevPageBtn">上一页</button>
+        <button class="primary" id="nextPageBtn">下一页</button>
+      </div>
+    </main>
+  </section>
+
+  <script>
+    function dotDate(s) {
+      return String(s || "").replace(/-/g, ".");
+    }
+
+    const lines = [document.getElementById("line1"), document.getElementById("line2"), document.getElementById("line3"), document.getElementById("line4"), document.getElementById("line5")];
+    const startBtn = document.getElementById("startBtn");
+    const landingPage = document.getElementById("landingPage");
+    const journeyPage = document.getElementById("journeyPage");
+    const panelHost = document.getElementById("panelHost");
+    const prevPageBtn = document.getElementById("prevPageBtn");
+    const nextPageBtn = document.getElementById("nextPageBtn");
+    let currentPanelIndex = 0;
+    let panels = [];
+    let contentLoaded = false;
+    let panelLayoutBound = false;
+    let musicFabBound = false;
+
+    function setupMusic(content) {
+      const bgm = document.getElementById("bgm");
+      const fab = document.getElementById("musicFab");
+      if (!bgm || !fab) return;
+      const url = String(content.musicUrl || "").trim();
+      if (!url) {
+        fab.hidden = true;
+        bgm.removeAttribute("src");
+        return;
+      }
+      bgm.volume = 0.42;
+      bgm.src = url;
+      fab.hidden = false;
+      fab.textContent = "🎵";
+      if (musicFabBound) return;
+      musicFabBound = true;
+      fab.addEventListener("click", async () => {
+        if (bgm.paused) {
+          try {
+            await bgm.play();
+            fab.textContent = "🔇";
+          } catch (err) {
+            fab.textContent = "🎵";
+          }
+        } else {
+          bgm.pause();
+          fab.textContent = "🎵";
+        }
+      });
+    }
+
+    function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+    async function fetchContent() {
+      const response = await fetch("/api/content");
+      if (!response.ok) throw new Error("拉取失败");
+      return response.json();
+    }
+
+    async function playLanding(landingHoldMs) {
+      for (const line of lines) {
+        line.classList.add("show");
+        await wait(700);
+      }
+      await wait(landingHoldMs);
+      for (const line of lines) line.classList.remove("show");
+      await wait(500);
+      startBtn.classList.add("show");
+    }
+
+    async function enterJourney() {
+      if (!contentLoaded) return;
+      const bgm = document.getElementById("bgm");
+      const fab = document.getElementById("musicFab");
+      if (bgm && bgm.src && bgm.paused) {
+        try {
+          await bgm.play();
+          if (fab && !fab.hidden) fab.textContent = "🔇";
+        } catch (err) {
+          /* 浏览器可能仍拦截自动播放，可再点右下角音乐按钮 */
+        }
+      }
+      landingPage.classList.add("hidden");
+      setTimeout(() => {
+        landingPage.style.display = "none";
+        journeyPage.classList.remove("hidden");
+        document.body.style.overflow = "auto";
+      }, 650);
+    }
+
+    function syncPanelHostHeight() {
+      if (!panelHost || !panels.length) return;
+      const active = panels[currentPanelIndex];
+      if (!active) return;
+      const h = active.offsetHeight;
+      panelHost.style.minHeight = `${Math.max(h, 280)}px`;
+    }
+
+    function goToPanel(index) {
+      currentPanelIndex = Math.max(0, Math.min(index, panels.length - 1));
+      panels.forEach((panel, panelIndex) => {
+        panel.classList.toggle("active", panelIndex === currentPanelIndex);
+      });
+      prevPageBtn.disabled = currentPanelIndex === 0;
+      nextPageBtn.textContent = currentPanelIndex === panels.length - 1 ? "回到第一页" : "下一页";
+      requestAnimationFrame(() => {
+        requestAnimationFrame(syncPanelHostHeight);
+      });
+    }
+
+    function createPanel(title, bodyHtml, omitTitle, extraClass, subtitle) {
+      const section = document.createElement("section");
+      section.className = "panel" + (extraClass ? ` ${extraClass}` : "");
+      let header = "";
+      if (!omitTitle && subtitle) {
+        header = `<div class="panel-title-row"><h2 class="section-title">${title}</h2><p class="panel-subtitle-inline">${subtitle}</p></div>`;
+      } else if (!omitTitle) {
+        header = `<h2 class="section-title">${title}</h2>`;
+      }
+      section.innerHTML = omitTitle ? bodyHtml : `${header}${bodyHtml}`;
+      panelHost.appendChild(section);
+      return section;
+    }
+
+    function render(content) {
+      const safeLines = content.landingLines || [];
+      lines[0].textContent = safeLines[0] || "";
+      lines[1].textContent = safeLines[1] || "";
+      lines[2].textContent = safeLines[2] || "";
+      lines[3].textContent = safeLines[3] || "";
+      lines[4].textContent = safeLines[4] || "";
+
+      panelHost.innerHTML = "";
+      const msPerDay = 24 * 60 * 60 * 1000;
+      const start = new Date(`${content.startDate}T00:00:00`);
+      const day500 = content.anniversaryDate || new Date(start.getTime() + 499 * msPerDay).toISOString().slice(0, 10);
+
+      createPanel(
+        "纪念信息",
+        `<section class="stats">
+          <article class="stat"><div class="k">起始日</div><div class="v">${dotDate(content.startDate)}</div></article>
+          <article class="stat"><div class="k">500天纪念日</div><div class="v">${dotDate(day500)}</div></article>
+        </section>`
+      );
+
+      const photos = content.photos || [];
+      photos.forEach((src, idx) => {
+        if (src) {
+          const safeSrc = String(src).replace(/"/g, "&quot;");
+          createPanel(
+            "",
+            `<div class="memory-page"><img class="memory-image" src="${safeSrc}" alt="" /><div class="memory-index">第 ${idx + 1} / ${photos.length} 张</div></div>`,
+            true
+          );
+        } else {
+          createPanel(
+            "",
+            `<div class="memory-page"><div class="photo-slot">照片位置 ${idx + 1}<br />在 data/content.json 的 photos 里填写路径，例如 photos/1.jpg</div><div class="memory-index">第 ${idx + 1} / ${photos.length} 张</div></div>`,
+            true
+          );
+        }
+      });
+
+      let hobbyList = Array.isArray(content.hobbyPhotos) ? content.hobbyPhotos.slice(0, 9) : [];
+      while (hobbyList.length < 9) hobbyList.push("");
+      const hobbyHtml = hobbyList
+        .map((src, idx) => {
+          if (src) {
+            const safe = String(src).replace(/"/g, "&quot;");
+            return `<div class="hobby-cell hobby-reveal" role="button" tabindex="0" aria-label="揭晓第${idx + 1}张">
+              <div class="hobby-reveal-inner">
+                <div class="hobby-reveal-cover">
+                  <span class="hrc-spark" aria-hidden="true">✦</span>
+                  <span class="hrc-num">${idx + 1}</span>
+                  <span class="hrc-hint">轻触揭晓</span>
+                </div>
+                <div class="hobby-reveal-back"><img src="${safe}" alt="" loading="lazy" /></div>
+              </div>
+            </div>`;
+          }
+          return `<div class="hobby-cell hobby-cell-empty"><span>位置 ${idx + 1}<br />在 data/content.json 的 hobbyPhotos 填写，例如 hobby/1.jpg</span></div>`;
+        })
+        .join("");
+      createPanel(
+        "遇见你之后的新奇事物",
+        `<p class="hobby-hint">九格回忆默认隐藏，轻触某一格后再揭晓照片。</p><div class="hobby-grid" id="hobbyGrid">${hobbyHtml}</div>`,
+        false,
+        "panel-hobby",
+        "猜猜哪个是乌萨奇！"
+      );
+      const hobbyGridEl = document.getElementById("hobbyGrid");
+      if (hobbyGridEl) {
+        hobbyGridEl.querySelectorAll(".hobby-reveal").forEach((cell) => {
+          const reveal = () => cell.classList.add("revealed");
+          cell.addEventListener("click", reveal);
+          cell.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              reveal();
+            }
+          });
+        });
+      }
+
+      const flipPanel = createPanel("想对你说 · 四张秘笺", `<div class="flip-grid" id="flipGrid"></div>`);
+      const flipGrid = flipPanel.querySelector("#flipGrid");
+      const flipLabels = ["壹", "贰", "叁", "肆"];
+      const flips = (content.flipMessages || []).slice(0, 4);
+      flips.forEach((text, idx) => {
+        const card = document.createElement("div");
+        card.className = "flip-card";
+        const inner = document.createElement("div");
+        inner.className = "flip-inner";
+        const front = document.createElement("div");
+        front.className = "flip-front";
+        front.innerHTML = `<span class="flip-spark" aria-hidden="true">✦</span><span class="flip-label">秘笺 · ${flipLabels[idx]}</span><span class="flip-action">轻触翻开</span>`;
+        const back = document.createElement("div");
+        back.className = "flip-back";
+        back.textContent = text;
+        inner.appendChild(front);
+        inner.appendChild(back);
+        card.appendChild(inner);
+        card.addEventListener("click", () => card.classList.toggle("revealed"));
+        flipGrid.appendChild(card);
+      });
+
+      if (!flipGrid.children.length) {
+        const empty = document.createElement("div");
+        empty.className = "photo-slot";
+        empty.textContent = "在 data/content.json 里填写 flipMessages";
+        flipGrid.appendChild(empty);
+      }
+
+      const last = createPanel("最后的话", `<section class="message-box" id="loveBox"></section>`);
+      last.querySelector("#loveBox").textContent = content.loveMessage || "";
+
+      panels = [...panelHost.querySelectorAll(".panel")];
+      currentPanelIndex = 0;
+      goToPanel(0);
+      if (!panelLayoutBound) {
+        panelLayoutBound = true;
+        window.addEventListener("resize", () => {
+          if (panels.length) syncPanelHostHeight();
+        });
+        panelHost.addEventListener("load", syncPanelHostHeight, true);
+      }
+      setupMusic(content);
+      contentLoaded = true;
+      return content.landingHoldMs || 7000;
+    }
+
+    function setupEvents() {
+      startBtn.addEventListener("click", enterJourney);
+      prevPageBtn.addEventListener("click", () => goToPanel(currentPanelIndex - 1));
+      nextPageBtn.addEventListener("click", () => {
+        if (currentPanelIndex === panels.length - 1) {
+          goToPanel(0);
+          return;
+        }
+        goToPanel(currentPanelIndex + 1);
+      });
+    }
+
+    function setupBackgroundAnimation() {
+      const canvas = document.getElementById("bgCanvas");
+      const ctx = canvas.getContext("2d");
+      const hearts = [];
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      function spawnHeart() {
+        hearts.push({ x: Math.random() * canvas.width, y: canvas.height + 20, size: 8 + Math.random() * 14, speed: 0.7 + Math.random() * 1.5, alpha: 0.35 + Math.random() * 0.5, drift: (Math.random() - 0.5) * 1.1 });
+      }
+      function drawHeart(x, y, size, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(size / 20, size / 20);
+        ctx.beginPath();
+        ctx.moveTo(0, -5);
+        ctx.bezierCurveTo(12, -20, 28, -4, 0, 20);
+        ctx.bezierCurveTo(-28, -4, -12, -20, 0, -5);
+        ctx.fillStyle = `rgba(230, 73, 128, ${alpha})`;
+        ctx.fill();
+        ctx.restore();
+      }
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (hearts.length < 60 && Math.random() < 0.4) spawnHeart();
+        for (let i = hearts.length - 1; i >= 0; i -= 1) {
+          const h = hearts[i];
+          h.y -= h.speed;
+          h.x += h.drift;
+          if (h.y < -30) { hearts.splice(i, 1); continue; }
+          drawHeart(h.x, h.y, h.size, h.alpha);
+        }
+        requestAnimationFrame(animate);
+      }
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+      animate();
+    }
+
+    async function init() {
+      try {
+        contentLoaded = false;
+        setupEvents();
+        setupBackgroundAnimation();
+        const content = await fetchContent();
+        const holdMs = render(content);
+        playLanding(holdMs);
+      } catch (error) {
+        contentLoaded = false;
+        lines[0].textContent = "无法加载内容";
+        lines[1].textContent = "请先在本文件夹运行：";
+        lines[2].textContent = "node backend/server.js";
+        lines[3].textContent = "然后浏览器打开";
+        lines[4].textContent = "http://localhost:3344";
+        for (const line of lines) line.classList.add("show");
+        startBtn.textContent = "知道了";
+        startBtn.classList.add("show");
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

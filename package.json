@@ -1,0 +1,7 @@
+{
+  "name": "500days-anniversary",
+  "private": true,
+  "scripts": {
+    "start": "node backend/server.js"
+  }
+}
